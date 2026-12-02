@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TailGuard — Autonomous Solana Risk, Price-Guard & Treasury Agent</title>
+  <meta name="description" content="Grounded Solana AI agent for long-tail token due diligence, Jupiter swap price-guarding, 24/7 new-pool scouting, and DAO treasury policy checks — powered by CoinGecko API + Live Solana RPC." />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="./icon.svg" alt="TailGuard" class="brand-icon" />
+      <div>
+        <div class="brand-name">TailGuard <span class="badge-live"><span class="dot"></span>LIVE MAINNET</span></div>
+        <div class="brand-sub">Autonomous Solana Risk, Swap Price-Guard &amp; Treasury Agent</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <a class="cg-pill" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">
+        <span class="cg-dot"></span>
+        <span>Powered by <strong>CoinGecko API</strong></span>
+      </a>
+      <button id="connectWalletBtn" class="btn btn-outline">Connect Solana Wallet</button>
+      <button id="openSettingsBtn" class="btn btn-ghost" title="Optional API keys">API Keys</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Hero strip -->
+    <section class="hero-strip">
+      <div class="hero-copy">
+        <h1>Every Solana agent decision, <span class="accent">verified onchain</span> and <span class="accent-sol">grounded in CoinGecko data</span>.</h1>
+        <p>Inspect any long-tail Solana token, block bad Jupiter swaps when execution drifts from CoinGecko benchmarks, scout new pools automatically, and monitor Solana wallet treasuries — with zero hallucinated numbers and full citation trails.</p>
+      </div>
+      <div class="hero-stats" id="heroStats">
+        <div class="stat-box">
+          <div class="stat-label">Data Grounding</div>
+          <div class="stat-value">CoinGecko + Solana RPC</div>
+          <div class="stat-meta">100% live endpoints, zero mock figures</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Agent Surfaces</div>
+          <div class="stat-value">Web · CLI · MCP · Blinks</div>
+          <div class="stat-meta">Ready for Claude Code, Codex &amp; wallets</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Execution Mode</div>
+          <div class="stat-value" id="modeIndicator">Detecting…</div>
+          <div class="stat-meta" id="modeSub">Live CoinGecko Onchain + Solana Mainnet</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="audit" role="tab">1. Token Due-Diligence</button>
+      <button class="tab" data-tab="guard" role="tab">2. Swap Price-Guard</button>
+      <button class="tab" data-tab="scout" role="tab">3. Autonomous Pool Scout</button>
+      <button class="tab" data-tab="wallet" role="tab">4. Wallet / Treasury Agent</button>
+      <button class="tab" data-tab="ask" role="tab">5. Ask TailGuard Agent</button>
+    </nav>
+
+    <!-- Panel 1: Token Due-Diligence -->
+    <section class="panel active" id="panel-audit">
+      <div class="card control-bar">
+        <div class="input-group grow">
+          <label for="auditInput">Solana Token Symbol or Mint Address</label>
+          <input id="auditInput" type="text" value="JUP" placeholder="e.g. JUP, BONK, WIF, FARTCOIN or Solana mint..." />
+        </div>
+        <button id="runAuditBtn" class="btn btn-primary">Run Grounded Audit</button>
+      </div>
+      <div class="quick-chips">
+        <span>Quick audit:</span>
+        <button class="chip" data-audit="JUP">JUP</button>
+        <button class="chip" data-audit="BONK">BONK</button>
+        <button class="chip" data-audit="WIF">WIF</button>
+        <button class="chip" data-audit="FARTCOIN">FARTCOIN</button>
+        <button class="chip" data-audit="PNUT">PNUT</button>
+        <button class="chip" data-audit="PYTH">PYTH</button>
+      </div>
+      <div id="auditOutput" class="result-area">
+        <div class="empty-state">Running live Solana + CoinGecko audit…</div>
+      </div>
+    </section>
+
+    <!-- Panel 2: Swap Price-Guard -->
+    <section class="panel" id="panel-guard">
+      <div class="card control-grid">
+        <div class="input-group">
+          <label for="guardIn">Input Token</label>
+          <input id="guardIn" type="text" value="SOL" />
+        </div>
+        <div class="input-group">
+          <label for="guardOut">Output Token (Symbol or Mint)</label>
+          <input id="guardOut" type="text" value="JUP" />
+        </div>
+        <div class="input-group">
+          <label for="guardAmt">Amount (Input)</label>
+          <input id="guardAmt" type="number" step="0.1" min="0.01" value="1" />
+        </div>
+        <div class="input-group">
+          <label for="guardMaxBps">Max Gap vs CoinGecko (bps)</label>
+          <input id="guardMaxBps" type="number" step="10" min="10" value="150" />
+        </div>
+        <div class="input-group">
+          <label for="guardMinLiq">Min Liquidity Floor ($)</label>
+          <input id="guardMinLiq" type="number" step="5000" min="1000" value="25000" />
+        </div>
+        <div class="input-group btn-align">
+          <button id="runGuardBtn" class="btn btn-primary">Evaluate Swap Safety</button>
+        </div>
+      </div>
+      <div class="quick-chips">
+        <span>Scenarios:</span>
+        <button class="chip" data-guard="SOL,JUP,1">1 SOL → JUP (Deep Liquid)</button>
+        <button class="chip" data-guard="SOL,BONK,2">2 SOL → BONK</button>
+        <button class="chip" data-guard="SOL,FARTCOIN,5">5 SOL → FARTCOIN</button>
+        <button class="chip" data-guard="USDC,WIF,250">250 USDC → WIF</button>
+      </div>
+      <div id="guardOutput" class="result-area">
+        <div class="empty-state">Select a swap above to compare live Jupiter routing against CoinGecko benchmark prices &amp; Solana mint authorities.</div>
+      </div>
+    </section>
+
+    <!-- Panel 3: Autonomous Pool Scout -->
+    <section class="panel" id="panel-scout">
+      <div class="card control-bar">
+        <div class="input-group">
+          <label for="scoutMode">Pool Feed</label>
+          <select id="scoutMode">
+            <option value="trending">Solana Trending Pools (CoinGecko Onchain)</option>
+            <option value="new">Solana Brand-New Pools (High-Risk Long Tail)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="scoutMinLiq">Min Liquidity ($)</label>
+          <input id="scoutMinLiq" type="number" step="5000" value="20000" />
+        </div>
+        <div class="input-group">
+          <label for="scoutLimit">Pools to Inspect</label>
+          <input id="scoutLimit" type="number" min="3" max="10" value="6" />
+        </div>
+        <button id="runScoutBtn" class="btn btn-primary">Run Autonomous Scan</button>
+        <button id="toggleWatchBtn" class="btn btn-outline">Start 45s Auto-Watch</button>
+      </div>
+      <div id="scoutOutput" class="result-area">
+        <div class="empty-state">Click <strong>Run Autonomous Scan</strong> to screen live Solana pools and verify Mint/Freeze authorities on mainnet.</div>
+      </div>
+    </section>
+
+    <!-- Panel 4: Wallet / Treasury Policy Agent -->
+    <section class="panel" id="panel-wallet">
+      <div class="card control-grid">
+        <div class="input-group grow-2">
+          <label for="walletAddr">Solana Wallet / Squads Treasury Address</label>
+          <input id="walletAddr" type="text" value="vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg" placeholder="Paste any Solana address or connect Phantom..." />
+        </div>
+        <div class="input-group">
+          <label for="walletMinStable">Min Stablecoin Floor (%)</label>
+          <input id="walletMinStable" type="number" min="0" max="100" value="20" />
+        </div>
+        <div class="input-group">
+          <label for="walletMaxSingle">Max Single Asset Cap (%)</label>
+          <input id="walletMaxSingle" type="number" min="5" max="100" value="55" />
+        </div>
+        <div class="input-group btn-align">
+          <button id="runWalletBtn" class="btn btn-primary">Inspect Treasury</button>
+        </div>
+      </div>
+      <div id="walletOutput" class="result-area">
+        <div class="empty-state">Connect your Solana wallet (Phantom / Solflare) or inspect any public Solana address to run live CoinGecko valuation and treasury policy checks.</div>
+      </div>
+    </section>
+
+    <!-- Panel 5: Ask TailGuard Agent -->
+    <section class="panel" id="panel-ask">
+      <div class="card control-bar">
+        <div class="input-group grow">
+          <label for="askInput">Ask TailGuard (executes live CoinGecko + Solana tools &amp; cites every figure)</label>
+          <input id="askInput" type="text" value="Should my agent swap 2 SOL into JUP right now?" placeholder="Ask about a token, swap quote, new Solana pools, or wallet treasury..." />
+        </div>
+        <button id="runAskBtn" class="btn btn-primary">Run Agent</button>
+      </div>
+      <div class="quick-chips">
+        <span>Try asking:</span>
+        <button class="chip" data-ask="Audit FARTCOIN and check Solana mint authority and top holders">Audit FARTCOIN</button>
+        <button class="chip" data-ask="Should my agent swap 2 SOL into JUP right now?">Guard 2 SOL → JUP</button>
+        <button class="chip" data-ask="Scout new Solana pools and filter out active mint authorities">Scout New Pools</button>
+        <button class="chip" data-ask="Check treasury policy for vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg">Check Treasury</button>
+      </div>
+      <div id="askOutput" class="result-area">
+        <div class="empty-state">Ask a natural-language question above. Works with zero LLM keys in deterministic grounded mode, or add an optional OpenAI-compatible key in <strong>API Keys</strong>.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings Modal -->
+  <dialog id="settingsDialog" class="modal">
+    <form method="dialog" class="modal-card">
+      <div class="modal-head">
+        <h3>Optional Runtime API Keys (Tab Memory Only)</h3>
+        <button class="btn btn-ghost" value="cancel">✕</button>
+      </div>
+      <p class="muted">TailGuard works out-of-the-box with zero keys using live CoinGecko Onchain API + Solana Mainnet RPC. Add your CoinGecko Analyst/Demo key or OpenAI-compatible LLM key here if you want higher rate limits or LLM narrative synthesis. Keys are never stored on disk.</p>
+      <div class="input-group">
+        <label for="cgKeyInput">CoinGecko API Key (Optional)</label>
+        <input id="cgKeyInput" type="password" placeholder="CG-..." autocomplete="off" />
+      </div>
+      <div class="input-group">
+        <label for="llmKeyInput">OpenAI / OpenRouter API Key (Optional, for Ask mode)</label>
+        <input id="llmKeyInput" type="password" placeholder="sk-..." autocomplete="off" />
+      </div>
+      <div class="input-group">
+        <label for="llmBaseInput">LLM Base URL</label>
+        <input id="llmBaseInput" type="text" value="https://api.openai.com/v1" />
+      </div>
+      <div class="input-group">
+        <label for="llmModelInput">LLM Model</label>
+        <input id="llmModelInput" type="text" value="gpt-4o-mini" />
+      </div>
+      <div class="modal-actions">
+        <button id="saveSettingsBtn" class="btn btn-primary" value="default">Save for This Session</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="footer">
+    <div>
+      <strong>TailGuard</strong> · Built for the <strong>Long Tail Solana Hackathon</strong> (AI Agents Track) ·
+      <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Market &amp; Onchain DEX data powered by CoinGecko API</a>
+    </div>
+    <div class="mono muted">Solana Mainnet RPC · Jupiter Swap API · MCP Ready · Solana Actions (Blinks)</div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
+
